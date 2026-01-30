@@ -375,7 +375,9 @@ gateway:
 	}
 
 send_hostname:
-	if (l_settings_has_key(active_settings, "IPv4", "SendHostname") &&
+	l_settings_get_bool(iwd_get_config(), "IPv4", "SendHostnameAlways", &send_hostname);
+
+	if (!send_hostname && l_settings_has_key(active_settings, "IPv4", "SendHostname") &&
 			!l_settings_get_bool(active_settings, "IPv4",
 						"SendHostname",
 						&send_hostname)) {
@@ -391,12 +393,19 @@ send_hostname:
 		goto mdns;
 	}
 
-	if (send_hostname &&
-			!l_netconfig_set_hostname(netconfig->nc, hostname)) {
-		l_error("netconfig: l_netconfig_set_hostname() failed");
-		success = false;
-		goto mdns;
+	if (send_hostname) {
+		if (!l_netconfig_set_hostname(netconfig->nc, hostname)) {
+			l_error("netconfig: l_netconfig_set_hostname() failed");
+			success = false;
+		} else {
+			l_debug("netconfig: Hostname '%s' will be sent in DHCP requests", hostname);
+		}
+	} else {
+		l_debug("netconfig: No hostname will be sent in DHCP requests");
 	}
+
+	goto mdns;
+
 
 mdns:
 	/* If the networks has this set take that over the global */
