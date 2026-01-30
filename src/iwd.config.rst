@@ -447,6 +447,11 @@ The group ``[IPv4]`` contains settings related to IPv4 network configuration.
        will limit the number of access points that can be running
        simultaneously on different interfaces.
 
+   * - SendHostnameAlways
+     - Values: true, **false**
+
+       Always send the hostname in the DHCP request for all networks.
+
 DriverQuirks
 ------------
 
